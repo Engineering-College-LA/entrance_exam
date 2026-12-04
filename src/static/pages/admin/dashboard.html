@@ -98,6 +98,8 @@
     .filter-btn.active-all { background: #0b1f3a; color: #ffffff; border-color: #0b1f3a; }
     .filter-btn.active-trial { background: #e8a02018; color: #b07010; border-color: #e8a020; }
     .filter-btn.active-placement { background: #1565c018; color: #1045a0; border-color: #1565c0; }
+    .filter-btn.active-paid { background: #1b8c5e18; color: #106040; border-color: #1b8c5e; }
+    .filter-btn.active-pending { background: #e8a02018; color: #b07010; border-color: #e8a020; }
     table { width: 100%; border-collapse: collapse; }
     th { font-size: 11px; font-weight: 600; color: #6b7a95; text-transform: uppercase; letter-spacing: .5px; padding: 12px 18px; text-align: left; background: #f7f9fc; border-bottom: 1px solid #dde3ed; white-space: nowrap; }
     .th-score-wrap { display: inline-flex; align-items: center; gap: 8px; }
@@ -712,16 +714,23 @@
       </div>
       <div class="section">
         <div class="section-header">
-          <div>
-            <span class="section-title" id="lbl-olympiad-section-title">Math Olympiad registrations</span>
-            <span class="section-count" id="olympiad-count"></span>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <span class="section-title" id="lbl-olympiad-section-title">Math Olympiad registrations</span>
+              <span class="section-count" id="olympiad-count"></span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="filter-btn active-all" id="olympiad-filter-all"     onclick="setOlympiadStatusFilter('all')"     >All</button>
+              <button class="filter-btn"            id="olympiad-filter-paid"    onclick="setOlympiadStatusFilter('paid')"    >Paid</button>
+              <button class="filter-btn"            id="olympiad-filter-pending" onclick="setOlympiadStatusFilter('pending')" >Pending</button>
+            </div>
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="filter-btn active-all" id="olympiad-add-btn" style="background:#1565c0;color:#fff;border-color:#1565c0;" onclick="openOlympiadAddModal()">
               <span id="lbl-olympiad-add-btn">+ Add Registration</span>
             </button>
             <button type="button" class="filter-btn" id="olympiad-export-btn" style="color:#1b8c5e;" onclick="exportOlympiadXlsx()">
-              <span id="lbl-olympiad-export-btn">⬇ Export XLSX</span>
+              <span id="lbl-olympiad-export-btn">⬇ Export paid (XLSX)</span>
             </button>
           </div>
         </div>
@@ -1107,6 +1116,26 @@
       <div style="margin-top:4px; border-top:1px solid #f0f3f9; padding-top:14px; display:flex; gap:10px; justify-content:flex-end;">
         <button type="button" class="od-btn-secondary" onclick="closeOlympiadAddModal()" id="btn-oa-cancel">Cancel</button>
         <button type="submit" class="od-btn-secondary" style="background:#1565c0; color:#fff; border-color:#1565c0;" id="btn-oa-submit">Save &amp; Generate Ticket</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Olympiad Comment Modal -->
+<div class="modal-overlay hidden" id="olympiad-comment-modal-overlay" onclick="handleOlympiadCommentOverlayClick(event)">
+  <div class="open-door-detail-card" style="max-width: 440px; margin: 0 auto;" role="dialog" aria-modal="true" aria-labelledby="olympiad-comment-modal-title" onclick="event.stopPropagation()">
+    <div class="od-modal-hero">
+      <button type="button" class="od-modal-close" onclick="closeOlympiadCommentModal()" title="Close">✕</button>
+      <div class="od-modal-title" id="olympiad-comment-modal-title">Admin comment</div>
+      <div class="od-modal-sub" id="olympiad-comment-modal-sub"></div>
+    </div>
+    <form id="olympiad-comment-form" onsubmit="saveOlympiadComment(event)" style="display:flex; flex-direction:column; gap:12px; padding:20px 22px;">
+      <input type="hidden" id="oc-edit-id" value="" />
+      <div id="olympiad-comment-error" style="display:none; color:#c0392b; font-size:12px; background:#fdecea; border:1px solid #f5c6c0; border-radius:6px; padding:8px 10px;"></div>
+      <textarea id="oc-comment" class="search-input" style="width:100%; height:100px; resize:vertical; font-family:inherit;" placeholder="Internal note, visible only in this dashboard"></textarea>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="od-btn-secondary" onclick="closeOlympiadCommentModal()" id="btn-oc-cancel">Cancel</button>
+        <button type="submit" class="od-btn-secondary" style="background:#1565c0; color:#fff; border-color:#1565c0;" id="btn-oc-submit">Save</button>
       </div>
     </form>
   </div>
@@ -1511,7 +1540,8 @@
       "region.oshCity":    "Osh (city)",
       "region.oshRegion":  "Osh Region",
       "region.talas":      "Talas Region",
-      "olympiad.export.btn":     "⬇ Export XLSX",
+      "olympiad.export.btn":     "⬇ Export paid (XLSX)",
+      "olympiad.export.empty":   "No paid registrations to export.",
       "olympiad.empty.title":    "No Olympiad registrations yet",
       "olympiad.empty.desc":     "Sign-ups from the Math Olympiad form will appear here.",
       "olympiad.delete.confirm": "Delete this Olympiad registration?",
@@ -1636,6 +1666,12 @@
       "olympiad.edit.save":  "Save Changes",
       "olympiad.edit.error.save": "Could not save the changes. Please try again.",
       "field.adminComment": "Admin comment (optional)",
+      "olympiad.col.comment": "Comment",
+      "olympiad.comment.title": "Admin comment",
+      "olympiad.comment.save": "Save",
+      "olympiad.comment.editBtn": "Edit",
+      "olympiad.comment.addBtn": "Add",
+      "olympiad.comment.error.save": "Could not save the comment. Please try again.",
       "olympiad.qr.btn":    "QR",
       "olympiad.qr.title":  "Entrance Ticket",
       "olympiad.qr.download": "Download PNG",
@@ -1684,7 +1720,8 @@
       "region.oshCity":    "Ош (город)",
       "region.oshRegion":  "Ошская область",
       "region.talas":      "Таласская область",
-      "olympiad.export.btn":     "⬇ Экспорт XLSX",
+      "olympiad.export.btn":     "⬇ Экспорт оплаченных (XLSX)",
+      "olympiad.export.empty":   "Нет оплаченных регистраций для экспорта.",
       "olympiad.empty.title":    "Пока нет регистраций на олимпиаду",
       "olympiad.empty.desc":     "Здесь появятся данные из формы олимпиады по математике.",
       "olympiad.delete.confirm": "Удалить эту регистрацию на олимпиаду?",
@@ -1809,6 +1846,12 @@
       "olympiad.edit.save":  "Сохранить изменения",
       "olympiad.edit.error.save": "Не удалось сохранить изменения. Попробуйте снова.",
       "field.adminComment": "Комментарий администратора (необязательно)",
+      "olympiad.col.comment": "Комментарий",
+      "olympiad.comment.title": "Комментарий администратора",
+      "olympiad.comment.save": "Сохранить",
+      "olympiad.comment.editBtn": "Изменить",
+      "olympiad.comment.addBtn": "Добавить",
+      "olympiad.comment.error.save": "Не удалось сохранить комментарий. Попробуйте снова.",
       "olympiad.qr.btn":    "QR",
       "olympiad.qr.title":  "Входной билет",
       "olympiad.qr.download": "Скачать PNG",
@@ -2241,6 +2284,7 @@
   let allQuestions = [];
   let allPaidExamRegs = [];
   let allOlympiadRegs = [];
+  let olympiadStatusFilter = "all";
   let scannerActive = false;
   const KG_REGION_CODES = ["batken", "bishkek", "chuy", "issykKul", "jalalAbad", "naryn", "oshCity", "oshRegion", "talas"];
   const CLASS_TYPE_CODES = ["russian", "kyrgyz", "english"];
@@ -2293,6 +2337,15 @@
       btn.className = "filter-btn" + (f === id ? " active-" + id : "");
     });
     renderAll();
+  }
+
+  function setOlympiadStatusFilter(f) {
+    olympiadStatusFilter = f;
+    ["all", "paid", "pending"].forEach(id => {
+      const btn = document.getElementById("olympiad-filter-" + id);
+      if (btn) btn.className = "filter-btn" + (f === id ? " active-" + id : "");
+    });
+    renderOlympiadSection();
   }
 
   // ── Date filter ─────────────────────────────────────────────────────────────
@@ -2847,16 +2900,26 @@
     pendingEl.textContent = String(pending);
   }
 
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
   function renderOlympiadSection() {
     const container = document.getElementById("olympiad-table-container");
     const titleEl = document.getElementById("lbl-olympiad-section-title");
     const countEl = document.getElementById("olympiad-count");
     if (!container || !titleEl || !countEl) return;
     titleEl.textContent = tAdmin("section.olympiadTitle");
-    countEl.textContent = allOlympiadRegs.length ? (" — " + tAdminFn("records", allOlympiadRegs.length)) : "";
     renderOlympiadStats();
 
-    if (!allOlympiadRegs.length) {
+    const filtered = olympiadStatusFilter === "all"
+      ? allOlympiadRegs
+      : allOlympiadRegs.filter((r) => (r.payment_status || "paid") === olympiadStatusFilter);
+    countEl.textContent = filtered.length ? (" — " + tAdminFn("records", filtered.length)) : "";
+
+    if (!filtered.length) {
       container.innerHTML = `
         <div class="empty-state">
           <div class="empty-state-icon">🧮</div>
@@ -2866,7 +2929,7 @@
       return;
     }
 
-    const rows = allOlympiadRegs.map((r, i) => {
+    const rows = filtered.map((r, i) => {
       const idEnc = encodeURIComponent(String(r.id));
       const parentCell = r.parent_name
         ? '<div style="font-weight:600">' + r.parent_name + '</div><div style="color:#6b7a95;font-size:12px">' + (r.parent_phone || "—") + "</div>"
@@ -2874,6 +2937,11 @@
       const teacherCell = r.teacher_name
         ? '<div style="font-weight:600">' + r.teacher_name + '</div><div style="color:#6b7a95;font-size:12px">' + (r.teacher_phone || "—") + "</div>"
         : "—";
+      const commentText = (r.admin_comment || "").trim();
+      const commentCell = commentText
+        ? `<div style="max-width:160px;white-space:normal;font-size:12px;color:#1a2535;margin-bottom:4px;">${escapeHtml(commentText)}</div>
+           <button type="button" class="od-btn-secondary" style="padding:4px 8px;font-size:11px;" data-oly-comment-id="${idEnc}">✎ ${tAdmin("olympiad.comment.editBtn")}</button>`
+        : `<button type="button" class="od-btn-secondary" style="padding:4px 8px;font-size:11px;color:#1565c0;" data-oly-comment-id="${idEnc}">+ ${tAdmin("olympiad.comment.addBtn")}</button>`;
       return `
         <tr class="data-row data-row-od">
           <td style="color:#6b7a95;font-weight:600">${i + 1}</td>
@@ -2887,6 +2955,7 @@
           <td>${paidExamStatusBadge(r.payment_status || "paid")}</td>
           <td style="color:#526a8a">${r.amount != null ? r.amount + " " + (r.currency || "KGS") : "—"}</td>
           <td style="color:#6b7a95;font-size:12px">${formatDate(r.registered_at)}</td>
+          <td>${commentCell}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="od-btn-secondary" style="padding:6px 10px;font-size:12px;margin-right:6px;" data-oly-qr-id="${idEnc}" title="${tAdmin("olympiad.qr.btn")}">📱 ${tAdmin("olympiad.qr.btn")}</button>
             <button type="button" class="od-btn-secondary" style="padding:6px 10px;font-size:12px;margin-right:6px;" data-oly-edit-id="${idEnc}" title="${tAdmin("olympiad.edit.btn")}">✎ ${tAdmin("olympiad.edit.btn")}</button>
@@ -2909,6 +2978,7 @@
           <th>${tAdmin("paidExam.col.status")}</th>
           <th>${tAdmin("paidExam.col.amount")}</th>
           <th>${tAdmin("col.date")}</th>
+          <th>${tAdmin("olympiad.col.comment")}</th>
           <th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
@@ -2928,6 +2998,12 @@
         if (editBtn) {
           ev.preventDefault();
           openOlympiadAddModal(decodeURIComponent(editBtn.getAttribute("data-oly-edit-id")));
+          return;
+        }
+        const commentBtn = ev.target.closest("button[data-oly-comment-id]");
+        if (commentBtn) {
+          ev.preventDefault();
+          openOlympiadCommentModal(decodeURIComponent(commentBtn.getAttribute("data-oly-comment-id")));
           return;
         }
         const delBtn = ev.target.closest("button[data-oly-delete-id]");
@@ -2957,7 +3033,13 @@
       alert("❌ Export library failed to load. Check your connection and try again.");
       return;
     }
-    const rows = allOlympiadRegs.map((r, i) => ({
+    // Paid only. Legacy rows with null payment_status count as paid (matches table filter).
+    const paidRegs = allOlympiadRegs.filter((r) => (r.payment_status || "paid") === "paid");
+    if (!paidRegs.length) {
+      alert(tAdmin("olympiad.export.empty"));
+      return;
+    }
+    const rows = paidRegs.map((r, i) => ({
       "#": i + 1,
       [tAdmin("col.name")]: `${r.first_name} ${r.last_name}`.trim(),
       [tAdmin("col.phone")]: r.phone,
@@ -2976,7 +3058,7 @@
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, "Olympiad");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(book, `olympiad_registrations_${stamp}.xlsx`);
+    XLSX.writeFile(book, `olympiad_registrations_paid_${stamp}.xlsx`);
   }
 
   // ── Olympiad: manual add ────────────────────────────────────────────────────
@@ -3053,12 +3135,75 @@
     const otherOpen = !document.getElementById("modal-overlay").classList.contains("hidden") ||
                       !document.getElementById("open-door-modal-overlay").classList.contains("hidden") ||
                       !document.getElementById("event-modal-overlay").classList.contains("hidden") ||
-                      !document.getElementById("qr-modal-overlay").classList.contains("hidden");
+                      !document.getElementById("qr-modal-overlay").classList.contains("hidden") ||
+                      !document.getElementById("olympiad-comment-modal-overlay").classList.contains("hidden");
     if (!otherOpen) document.body.style.overflow = "";
   }
 
   function handleOlympiadAddOverlayClick(e) {
     if (e.target.id === "olympiad-add-modal-overlay") closeOlympiadAddModal();
+  }
+
+  // ── Olympiad: quick comment edit (table column) ─────────────────────────────
+  function openOlympiadCommentModal(id) {
+    const record = allOlympiadRegs.find((r) => String(r.id) === String(id));
+    if (!record) return;
+    document.getElementById("olympiad-comment-modal-title").textContent = tAdmin("olympiad.comment.title");
+    document.getElementById("olympiad-comment-modal-sub").textContent = `${record.first_name} ${record.last_name}`.trim();
+    document.getElementById("btn-oc-cancel").textContent = tAdmin("olympiad.add.cancel");
+    document.getElementById("btn-oc-submit").textContent = tAdmin("olympiad.comment.save");
+    document.getElementById("oc-edit-id").value = String(record.id);
+    document.getElementById("oc-comment").value = record.admin_comment || "";
+    const errEl = document.getElementById("olympiad-comment-error");
+    errEl.style.display = "none";
+    errEl.textContent = "";
+    document.getElementById("olympiad-comment-modal-overlay").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeOlympiadCommentModal() {
+    const overlay = document.getElementById("olympiad-comment-modal-overlay");
+    if (!overlay) return;
+    overlay.classList.add("hidden");
+    const otherOpen = !document.getElementById("modal-overlay").classList.contains("hidden") ||
+                      !document.getElementById("open-door-modal-overlay").classList.contains("hidden") ||
+                      !document.getElementById("event-modal-overlay").classList.contains("hidden") ||
+                      !document.getElementById("qr-modal-overlay").classList.contains("hidden") ||
+                      !document.getElementById("olympiad-add-modal-overlay").classList.contains("hidden");
+    if (!otherOpen) document.body.style.overflow = "";
+  }
+
+  function handleOlympiadCommentOverlayClick(e) {
+    if (e.target.id === "olympiad-comment-modal-overlay") closeOlympiadCommentModal();
+  }
+
+  async function saveOlympiadComment(e) {
+    e.preventDefault();
+    const errEl = document.getElementById("olympiad-comment-error");
+    errEl.style.display = "none";
+    const id = document.getElementById("oc-edit-id").value;
+    const comment = document.getElementById("oc-comment").value.trim();
+    const submitBtn = document.getElementById("btn-oc-submit");
+    submitBtn.disabled = true;
+    try {
+      const sb = await getSB();
+      const { error } = await sb.from("olympiad_registrations").update({ admin_comment: comment || null }).eq("id", id);
+      if (error) {
+        errEl.textContent = tAdmin("olympiad.comment.error.save");
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        return;
+      }
+    } catch (err) {
+      errEl.textContent = tAdmin("olympiad.comment.error.save");
+      errEl.style.display = "block";
+      submitBtn.disabled = false;
+      return;
+    }
+    submitBtn.disabled = false;
+    allOlympiadRegs = allOlympiadRegs.map((r) => (String(r.id) === id ? { ...r, admin_comment: comment || null } : r));
+    renderOlympiadSection();
+    closeOlympiadCommentModal();
   }
 
   async function saveOlympiadManualRegistration(e) {
