@@ -730,7 +730,7 @@
               <span id="lbl-olympiad-add-btn">+ Add Registration</span>
             </button>
             <button type="button" class="filter-btn" id="olympiad-export-btn" style="color:#1b8c5e;" onclick="exportOlympiadXlsx()">
-              <span id="lbl-olympiad-export-btn">⬇ Export XLSX</span>
+              <span id="lbl-olympiad-export-btn">⬇ Export paid (XLSX)</span>
             </button>
           </div>
         </div>
@@ -1540,7 +1540,8 @@
       "region.oshCity":    "Osh (city)",
       "region.oshRegion":  "Osh Region",
       "region.talas":      "Talas Region",
-      "olympiad.export.btn":     "⬇ Export XLSX",
+      "olympiad.export.btn":     "⬇ Export paid (XLSX)",
+      "olympiad.export.empty":   "No paid registrations to export.",
       "olympiad.empty.title":    "No Olympiad registrations yet",
       "olympiad.empty.desc":     "Sign-ups from the Math Olympiad form will appear here.",
       "olympiad.delete.confirm": "Delete this Olympiad registration?",
@@ -1719,7 +1720,8 @@
       "region.oshCity":    "Ош (город)",
       "region.oshRegion":  "Ошская область",
       "region.talas":      "Таласская область",
-      "olympiad.export.btn":     "⬇ Экспорт XLSX",
+      "olympiad.export.btn":     "⬇ Экспорт оплаченных (XLSX)",
+      "olympiad.export.empty":   "Нет оплаченных регистраций для экспорта.",
       "olympiad.empty.title":    "Пока нет регистраций на олимпиаду",
       "olympiad.empty.desc":     "Здесь появятся данные из формы олимпиады по математике.",
       "olympiad.delete.confirm": "Удалить эту регистрацию на олимпиаду?",
@@ -3031,7 +3033,13 @@
       alert("❌ Export library failed to load. Check your connection and try again.");
       return;
     }
-    const rows = allOlympiadRegs.map((r, i) => ({
+    // Paid only. Legacy rows with null payment_status count as paid (matches table filter).
+    const paidRegs = allOlympiadRegs.filter((r) => (r.payment_status || "paid") === "paid");
+    if (!paidRegs.length) {
+      alert(tAdmin("olympiad.export.empty"));
+      return;
+    }
+    const rows = paidRegs.map((r, i) => ({
       "#": i + 1,
       [tAdmin("col.name")]: `${r.first_name} ${r.last_name}`.trim(),
       [tAdmin("col.phone")]: r.phone,
@@ -3050,7 +3058,7 @@
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, "Olympiad");
     const stamp = new Date().toISOString().slice(0, 10);
-    XLSX.writeFile(book, `olympiad_registrations_${stamp}.xlsx`);
+    XLSX.writeFile(book, `olympiad_registrations_paid_${stamp}.xlsx`);
   }
 
   // ── Olympiad: manual add ────────────────────────────────────────────────────
