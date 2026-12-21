@@ -30,3 +30,6 @@ supabase/.temp/
 .env
 .env.*
 !.env.example
+# .env.production holds only public build-time values (Supabase URL and
+# publishable key, already shipped in the browser bundle). Never put secrets here.
+!.env.production
