@@ -28,17 +28,6 @@ type PaymentRow = {
   payment_status: 'pending' | 'paid' | 'failed'
 }
 
-const TABLE_BY_TYPE: Record<PaymentType, 'paid_exam_registrations' | 'olympiad_registrations'> = {
-  exam: 'paid_exam_registrations',
-  olympiad: 'olympiad_registrations',
-}
-
-const SELECT_BY_TYPE: Record<PaymentType, string> = {
-  exam: 'id, exam_id, first_name, last_name, phone, grade, parent_phone, parent_name, amount, currency, payment_status',
-  olympiad:
-    'id, first_name, last_name, phone, grade, school, region, class_type, parent_name, parent_phone, teacher_name, teacher_phone, amount, currency, payment_status',
-}
-
 type Status =
   | 'loading'
   | 'pending'
@@ -49,7 +38,9 @@ type Status =
   | 'network_error'
 
 const AUTO_POLL_INTERVAL_MS = 5000
-const AUTO_POLL_MAX_ATTEMPTS = 24 // ~2 minutes of fallback polling
+// The registration tables aren't readable by anon (so no realtime updates);
+// poll the registration_payment_status RPC instead, for up to ~5 minutes.
+const AUTO_POLL_MAX_ATTEMPTS = 60
 
 function rowToStudent(row: PaymentRow): Record<string, string> {
   return {
@@ -108,7 +99,6 @@ export function PaymentResult({
     const t = new URLSearchParams(window.location.search).get('type')
     return t === 'olympiad' ? 'olympiad' : 'exam'
   })
-  const table = TABLE_BY_TYPE[paymentType]
   const [status, setStatus] = useState<Status>(paymentId ? 'loading' : 'invalid')
   const [row, setRow] = useState<PaymentRow | null>(null)
   const pollAttempts = useRef(0)
@@ -128,52 +118,27 @@ export function PaymentResult({
       return
     }
     try {
-      const { data, error } = await supabase
-        .from(table)
-        .select(SELECT_BY_TYPE[paymentType])
-        .eq('id', paymentId)
-        .maybeSingle()
+      const { data, error } = await supabase.rpc('registration_payment_status', {
+        p_id: paymentId,
+      })
       if (error) {
         setStatus('network_error')
         return
       }
-      if (!data) {
+      const found = (data as PaymentRow[] | null)?.[0]
+      if (!found) {
         setStatus('not_found')
         return
       }
-      setRow(data as unknown as PaymentRow)
-      setStatus((data as unknown as PaymentRow).payment_status)
+      setRow(found)
+      setStatus(found.payment_status)
     } catch {
       setStatus('network_error')
     }
   }
 
-  // Realtime is the primary signal (instant). Bounded polling is a fallback
-  // in case the realtime channel can't connect (e.g. websockets blocked).
   useEffect(() => {
-    if (!paymentId || !supabase) return
-    const channel = supabase
-      .channel(`payment-${paymentId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table,
-          filter: `id=eq.${paymentId}`,
-        },
-        (payload) => {
-          const next = payload.new as PaymentRow
-          setRow(next)
-          setStatus(next.payment_status)
-        },
-      )
-      .subscribe(() => {
-        void fetchStatus()
-      })
-    return () => {
-      void supabase?.removeChannel(channel)
-    }
+    void fetchStatus()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once for this paymentId
   }, [paymentId])
 

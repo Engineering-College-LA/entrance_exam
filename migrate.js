@@ -3,7 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const dbPassword = process.env.SUPABASE_DB_PASSWORD || 'ZUUtEtVPV0Kvks5T';
+const dbPassword = process.env.SUPABASE_DB_PASSWORD;
+if (!dbPassword) throw new Error("Set SUPABASE_DB_PASSWORD in .env");
 const host = 'db.jeipvqyetmcqsxvliwpp.supabase.co';
 
 console.log('Connecting to database...');
