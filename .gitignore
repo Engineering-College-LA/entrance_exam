@@ -25,3 +25,8 @@ dist-ssr
 
 # Supabase CLI local cache
 supabase/.temp/
+
+# Local secrets (copy .env.example to .env)
+.env
+.env.*
+!.env.example
