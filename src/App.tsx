@@ -97,15 +97,19 @@ function AppInner() {
   })
   const [loginModalOpen, setLoginModalOpen] = useState(false)
 
-  const handleLoginSuccess = (phone: string) => {
+  const handleLoginSuccess = (phone: string, student: Record<string, string>) => {
     localStorage.setItem('ec_account_phone', phone)
     setAccountPhone(phone)
     setLoginModalOpen(false)
+    nav.setStudent(student)
+    nav.go('profile')
   }
 
   const handleAccountLogout = () => {
     localStorage.removeItem('ec_account_phone')
     setAccountPhone(null)
+    nav.setStudent({})
+    if (nav.page === 'profile') nav.go('landing')
   }
 
   useEffect(() => {

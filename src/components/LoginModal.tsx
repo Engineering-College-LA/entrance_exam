@@ -1,78 +1,51 @@
 import { useState } from 'react'
 import { COLORS } from '../constants'
 import { useLang } from '../context/LangContext'
-import { supabase } from '../lib/supabase'
+import { loginByPhone } from '../lib/olympiadPortal'
 import { Styles } from '../styles'
-
-// Kyrgyzstan numbers are entered without the country code (e.g. "0700 123 456").
-// Normalize to E.164 so Supabase's SMS provider can deliver the OTP.
-function toE164(rawPhone: string): string {
-  const digits = rawPhone.replace(/\D/g, '')
-  if (rawPhone.trim().startsWith('+')) return `+${digits}`
-  if (digits.startsWith('996')) return `+${digits}`
-  if (digits.startsWith('0')) return `+996${digits.slice(1)}`
-  return `+996${digits}`
-}
-
-type Step = 'phone' | 'otp'
 
 export function LoginModal({
   onClose,
   onSuccess,
 }: {
   onClose: () => void
-  onSuccess: (phone: string) => void
+  onSuccess: (phone: string, student: Record<string, string>) => void
 }) {
   const { lang } = useLang()
-  const [step, setStep] = useState<Step>('phone')
   const [phone, setPhone] = useState('')
-  const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  const [sending, setSending] = useState(false)
-  const [verifying, setVerifying] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   const tr = (ru: string, ky: string, en: string) =>
     lang === 'ru' ? ru : lang === 'ky' ? ky : en
 
-  const handleSendCode = async () => {
+  // Login is by phone number only (no SMS): the number must belong to an
+  // olympiad registration.
+  const handleLogin = async () => {
     const digits = phone.replace(/\D/g, '')
     if (digits.length < 9) {
       setError(tr('Введите корректный номер телефона', 'Телефон номерин туура киргизиңиз', 'Enter a valid phone number'))
       return
     }
-    if (!supabase) {
-      setError(tr('Сервис авторизации не настроен', 'Авторизация кызматы такталган эмес', 'Auth service is not configured'))
-      return
-    }
     setError('')
-    setSending(true)
-    const { error: sendError } = await supabase.auth.signInWithOtp({ phone: toE164(phone) })
-    setSending(false)
-    if (sendError) {
-      setError(tr('Не удалось отправить код. Попробуйте снова', 'Код жөнөтүлбөй калды. Кайра аракет кылыңыз', 'Could not send the code. Please try again'))
+    setChecking(true)
+    const { student, error: loginError } = await loginByPhone(phone)
+    setChecking(false)
+    if (loginError) {
+      setError(tr('Не удалось войти. Попробуйте снова', 'Кирүү мүмкүн болбоду. Кайра аракет кылыңыз', 'Could not log in. Please try again'))
       return
     }
-    setStep('otp')
-  }
-
-  const handleVerify = async () => {
-    if (!supabase) {
-      setError(tr('Сервис авторизации не настроен', 'Авторизация кызматы такталган эмес', 'Auth service is not configured'))
+    if (!student) {
+      setError(
+        tr(
+          'Этот номер не найден среди зарегистрированных участников',
+          'Бул номер катталган катышуучулардын арасында табылган жок',
+          'This number is not registered',
+        ),
+      )
       return
     }
-    setError('')
-    setVerifying(true)
-    const { error: verifyError } = await supabase.auth.verifyOtp({
-      phone: toE164(phone),
-      token: code.trim(),
-      type: 'sms',
-    })
-    setVerifying(false)
-    if (verifyError) {
-      setError(tr('Неверный код', 'Код туура эмес', 'Wrong code'))
-      return
-    }
-    onSuccess(phone)
+    onSuccess(phone, student)
   }
 
   return (
@@ -101,78 +74,37 @@ export function LoginModal({
         }}
       >
         <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.text, marginBottom: 4 }}>
-          {step === 'phone'
-            ? tr('Вход в личный кабинет', 'Жеке кабинетке кирүү', 'Log in')
-            : tr('Введите код из SMS', 'SMSтен келген кодду киргизиңиз', 'Enter the SMS code')}
+          {tr('Вход в личный кабинет', 'Жеке кабинетке кирүү', 'Log in')}
         </div>
         <div style={{ fontSize: 13, color: COLORS.muted, marginBottom: 20 }}>
-          {step === 'phone'
-            ? tr('Мы отправим код подтверждения по SMS', 'Ырастоо коду SMS аркылуу жөнөтүлөт', "We'll send a verification code by SMS")
-            : tr(`Код отправлен на ${phone}`, `Код ${phone} номерине жөнөтүлдү`, `Code sent to ${phone}`)}
+          {tr(
+            'Введите номер, указанный при регистрации',
+            'Катталууда көрсөткөн номериңизди киргизиңиз',
+            'Enter the number you registered with',
+          )}
         </div>
 
-        {step === 'phone' ? (
-          <>
-            <label style={Styles.label}>{tr('Номер телефона', 'Телефон номери', 'Phone number')}</label>
-            <input
-              type="tel"
-              autoFocus
-              placeholder="0700 123 456"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSendCode()}
-              style={{ ...Styles.input, marginBottom: error ? 8 : 20 }}
-            />
-            {error && (
-              <div style={{ fontSize: 12, color: COLORS.danger, marginBottom: 12 }}>{error}</div>
-            )}
-            <button
-              type="button"
-              onClick={handleSendCode}
-              disabled={sending}
-              style={{ ...Styles.btnPrimary(), width: '100%', opacity: sending ? 0.7 : 1 }}
-            >
-              {sending
-                ? tr('Отправка…', 'Жөнөтүлүүдө…', 'Sending…')
-                : tr('Получить код', 'Код алуу', 'Send code')}
-            </button>
-          </>
-        ) : (
-          <>
-            <label style={Styles.label}>{tr('Код из SMS', 'SMS коду', 'SMS code')}</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              autoFocus
-              maxLength={6}
-              placeholder="••••••"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-              style={{ ...Styles.input, marginBottom: error ? 8 : 20, letterSpacing: 4, textAlign: 'center' as const }}
-            />
-            {error && (
-              <div style={{ fontSize: 12, color: COLORS.danger, marginBottom: 12 }}>{error}</div>
-            )}
-            <button
-              type="button"
-              onClick={handleVerify}
-              disabled={verifying}
-              style={{ ...Styles.btnPrimary(), width: '100%', opacity: verifying ? 0.7 : 1 }}
-            >
-              {verifying
-                ? tr('Проверка…', 'Текшерилүүдө…', 'Verifying…')
-                : tr('Подтвердить', 'Ырастоо', 'Verify')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep('phone')}
-              style={{ ...Styles.btnGhost, width: '100%', justifyContent: 'center', marginTop: 10 }}
-            >
-              {tr('← Изменить номер', '← Номерди өзгөртүү', '← Change number')}
-            </button>
-          </>
+        <label style={Styles.label}>{tr('Номер телефона', 'Телефон номери', 'Phone number')}</label>
+        <input
+          type="tel"
+          autoFocus
+          placeholder="0700 123 456"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+          style={{ ...Styles.input, marginBottom: error ? 8 : 20 }}
+        />
+        {error && (
+          <div style={{ fontSize: 12, color: COLORS.danger, marginBottom: 12 }}>{error}</div>
         )}
+        <button
+          type="button"
+          onClick={handleLogin}
+          disabled={checking}
+          style={{ ...Styles.btnPrimary(), width: '100%', opacity: checking ? 0.7 : 1 }}
+        >
+          {checking ? tr('Проверка…', 'Текшерилүүдө…', 'Checking…') : tr('Войти', 'Кирүү', 'Log in')}
+        </button>
 
         <button
           type="button"
