@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { COLORS, DEFAULT_COUNTDOWN_AT, WHATSAPP_CHANNEL_URL } from '../constants'
 import { Breadcrumb } from '../components/primitives'
 import { Countdown } from '../components/Countdown'
+import { OlympiadResults } from '../components/OlympiadResults'
 import { TicketQr } from '../components/TicketQr'
 import { useLang } from '../context/LangContext'
 import { getSetting } from '../lib/settings'
@@ -262,25 +263,25 @@ export function Profile({
                 color: COLORS.muted,
                 textTransform: 'uppercase',
                 letterSpacing: 1,
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
-              {t('profile.report.title')}
+              {t('olympiad.profile.report.title')}
             </div>
-            <div style={{ fontSize: 13, color: COLORS.muted, marginBottom: 12 }}>
-              {t('profile.report.sub')}
-            </div>
-            <button
-              type="button"
-              disabled
-              style={{
-                ...Styles.btnOutline,
-                opacity: 0.5,
-                cursor: 'not-allowed',
-              }}
-            >
-              {t('profile.report.cta')}
-            </button>
+            {phone ? (
+              <OlympiadResults phone={phone} />
+            ) : (
+              <>
+                <div style={{ fontSize: 13, color: COLORS.muted, marginBottom: 12 }}>
+                  {t('results.loginHint')}
+                </div>
+                {onLoginClick && (
+                  <button type="button" onClick={onLoginClick} style={Styles.btnOutline}>
+                    {t('account.login')}
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
