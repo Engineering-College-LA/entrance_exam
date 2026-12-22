@@ -3,6 +3,7 @@ import { COLORS } from '../constants'
 import { useLang } from '../context/LangContext'
 import { fetchOlympiadResults, type OlympiadResult } from '../lib/olympiadPortal'
 import { TimeService } from '../services/examServices'
+import { Styles } from '../styles'
 import { StatBox } from './primitives'
 
 type State =
@@ -10,7 +11,13 @@ type State =
   | { kind: 'error' }
   | { kind: 'done'; results: OlympiadResult[] }
 
-export function OlympiadResults({ phone }: { phone: string }) {
+export function OlympiadResults({
+  phone,
+  onOpenReport,
+}: {
+  phone: string
+  onOpenReport?: () => void
+}) {
   const { t } = useLang()
   const [state, setState] = useState<State>({ kind: 'loading' })
 
@@ -32,7 +39,7 @@ export function OlympiadResults({ phone }: { phone: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {state.results.map((r) => (
-        <ResultCard key={r.result_id} result={r} />
+        <ResultCard key={r.result_id} result={r} onOpenReport={onOpenReport} />
       ))}
     </div>
   )
@@ -42,7 +49,13 @@ function Muted({ children }: { children: React.ReactNode }) {
   return <div style={{ fontSize: 13, color: COLORS.muted }}>{children}</div>
 }
 
-function ResultCard({ result: r }: { result: OlympiadResult }) {
+function ResultCard({
+  result: r,
+  onOpenReport,
+}: {
+  result: OlympiadResult
+  onOpenReport?: () => void
+}) {
   const { t } = useLang()
   const pct =
     r.score_pct ?? (r.total_points > 0 ? Math.round((r.actual_points / r.total_points) * 100) : 0)
@@ -118,43 +131,10 @@ function ResultCard({ result: r }: { result: OlympiadResult }) {
         {time && <StatBox value={`${time.mm}:${time.ss}`} label={t('results.time')} color={COLORS.text} />}
       </div>
 
-      {r.answers.length > 0 && (
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>
-            {t('results.questions')}
-          </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(40px, 1fr))',
-              gap: 6,
-            }}
-          >
-            {r.answers.map((a) => {
-              const bg = !a.answer ? COLORS.muted : a.points > 0 ? COLORS.success : COLORS.danger
-              return (
-                <div
-                  key={a.n}
-                  title={`${a.n}. ${a.title}${a.answer ? ` (${a.answer})` : ''}`}
-                  style={{
-                    background: bg,
-                    color: '#fff',
-                    borderRadius: 6,
-                    padding: '6px 0',
-                    textAlign: 'center',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    lineHeight: 1.2,
-                  }}
-                >
-                  <div>{a.n}</div>
-                  <div style={{ fontSize: 10, opacity: 0.85 }}>{a.answer ?? '—'}</div>
-                </div>
-              )
-            })}
-          </div>
-          <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 8 }}>{t('results.legend')}</div>
-        </div>
+      {onOpenReport && (
+        <button type="button" onClick={onOpenReport} style={{ ...Styles.btnPrimary(), width: '100%' }}>
+          {t('olympiadReport.open')}
+        </button>
       )}
     </div>
   )

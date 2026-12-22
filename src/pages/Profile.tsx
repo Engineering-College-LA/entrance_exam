@@ -18,10 +18,12 @@ export function Profile({
   student,
   accountPhone,
   onLoginClick,
+  onOpenOlympiadReport,
 }: {
   student: Record<string, string>
   accountPhone?: string | null
   onLoginClick?: () => void
+  onOpenOlympiadReport?: () => void
 }) {
   const { t } = useLang()
   const [countdownAt, setCountdownAt] = useState(DEFAULT_COUNTDOWN_AT)
@@ -269,7 +271,7 @@ export function Profile({
               {t('olympiad.profile.report.title')}
             </div>
             {phone ? (
-              <OlympiadResults phone={phone} />
+              <OlympiadResults phone={phone} onOpenReport={onOpenOlympiadReport} />
             ) : (
               <>
                 <div style={{ fontSize: 13, color: COLORS.muted, marginBottom: 12 }}>
