@@ -1,32 +1,42 @@
 import type { OlympiadAnswer } from './olympiadPortal'
 
 // The platform export has no topics, only question titles, so each title is
-// mapped to a topic here. Titles are compared lowercased without spaces or
-// punctuation. Questions with an unknown title fall into "other".
-const TOPIC_BY_TITLE: Record<string, string> = {
-  solvex13x121: 'algebra',
-  sumoftheroots: 'algebra',
-  solvingasystemofequations: 'algebra',
-  afathersandsonsages: 'algebra',
-  squaresofreciprocals: 'algebra',
-  simplifyingaradicalexpression: 'algebra',
-  simplifyinganalgebraicfraction: 'algebra',
-  differenceofsquares: 'algebra',
-  areaofarighttriangle: 'geometry',
-  largestangleofatriangle: 'geometry',
-  exteriorangleofatriangle: 'geometry',
-  possiblelengthsofthethirdside: 'geometry',
-  anglebetweenthehandsofaclock: 'geometry',
-  thenextnumberinasequence: 'logic',
-  countinghandshakes: 'logic',
-  asnailclimbingoutofawell: 'logic',
-  successivepricechanges: 'logic',
-  lastdigitofapowerofthree: 'numberTheory',
-  twodigitmultiplesofseven: 'numberTheory',
-  findinganumberfromitsremainders: 'numberTheory',
+// mapped to a topic (and a readable Russian name) here. Titles are compared
+// lowercased without spaces or punctuation. Unknown titles fall into "other".
+const QUESTIONS: Record<string, { topic: string; ru: string; en: string }> = {
+  solvex13x121: { topic: 'equations', ru: 'Решение уравнения', en: 'Solve the equation' },
+  sumoftheroots: { topic: 'equations', ru: 'Сумма корней', en: 'Sum of the roots' },
+  solvingasystemofequations: { topic: 'equations', ru: 'Система уравнений', en: 'System of equations' },
+  squaresofreciprocals: { topic: 'expressions', ru: 'Квадраты обратных чисел', en: 'Squares of reciprocals' },
+  simplifyingaradicalexpression: { topic: 'expressions', ru: 'Упрощение выражения с корнем', en: 'Simplifying a radical expression' },
+  simplifyinganalgebraicfraction: { topic: 'expressions', ru: 'Упрощение алгебраической дроби', en: 'Simplifying an algebraic fraction' },
+  differenceofsquares: { topic: 'expressions', ru: 'Разность квадратов', en: 'Difference of squares' },
+  areaofarighttriangle: { topic: 'geometry', ru: 'Площадь прямоугольного треугольника', en: 'Area of a right triangle' },
+  largestangleofatriangle: { topic: 'geometry', ru: 'Наибольший угол треугольника', en: 'Largest angle of a triangle' },
+  exteriorangleofatriangle: { topic: 'geometry', ru: 'Внешний угол треугольника', en: 'Exterior angle of a triangle' },
+  possiblelengthsofthethirdside: { topic: 'geometry', ru: 'Длина третьей стороны', en: 'Possible lengths of the third side' },
+  anglebetweenthehandsofaclock: { topic: 'geometry', ru: 'Угол между стрелками часов', en: 'Angle between the hands of a clock' },
+  afathersandsonsages: { topic: 'wordProblems', ru: 'Возраст отца и сына', en: "A father's and son's ages" },
+  asnailclimbingoutofawell: { topic: 'wordProblems', ru: 'Улитка в колодце', en: 'A snail climbing out of a well' },
+  successivepricechanges: { topic: 'wordProblems', ru: 'Последовательные изменения цены', en: 'Successive price changes' },
+  thenextnumberinasequence: { topic: 'sequences', ru: 'Следующее число последовательности', en: 'The next number in a sequence' },
+  countinghandshakes: { topic: 'sequences', ru: 'Подсчёт рукопожатий', en: 'Counting handshakes' },
+  lastdigitofapowerofthree: { topic: 'numberTheory', ru: 'Последняя цифра степени тройки', en: 'Last digit of a power of three' },
+  twodigitmultiplesofseven: { topic: 'numberTheory', ru: 'Двузначные числа, кратные 7', en: 'Two-digit multiples of seven' },
+  findinganumberfromitsremainders: { topic: 'numberTheory', ru: 'Число по остаткам', en: 'Finding a number from its remainders' },
 }
 
-const TOPIC_ORDER = ['algebra', 'geometry', 'logic', 'numberTheory', 'other']
+const TOPIC_ORDER = ['equations', 'expressions', 'geometry', 'wordProblems', 'sequences', 'numberTheory', 'other']
+
+const key = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+export function olympiadQuestionInfo(a: OlympiadAnswer, lang: string) {
+  const q = QUESTIONS[key(a.title)]
+  return {
+    topicKey: `olympiad.topic.${q?.topic ?? 'other'}`,
+    name: q ? (lang === 'en' ? q.en : q.ru) : a.title,
+  }
+}
 
 export type OlympiadTopicScore = {
   nameKey: string
@@ -38,10 +48,10 @@ export type OlympiadTopicScore = {
 export function olympiadTopicBreakdown(answers: OlympiadAnswer[]): OlympiadTopicScore[] {
   const topics: Record<string, { correct: number; total: number }> = {}
   for (const a of answers) {
-    const key = TOPIC_BY_TITLE[a.title.toLowerCase().replace(/[^a-z0-9]/g, '')] ?? 'other'
-    topics[key] ??= { correct: 0, total: 0 }
-    topics[key].total++
-    if (a.points > 0) topics[key].correct++
+    const topic = QUESTIONS[key(a.title)]?.topic ?? 'other'
+    topics[topic] ??= { correct: 0, total: 0 }
+    topics[topic].total++
+    if (a.points > 0) topics[topic].correct++
   }
   return TOPIC_ORDER.filter((k) => topics[k]).map((k) => {
     const { correct, total } = topics[k]!

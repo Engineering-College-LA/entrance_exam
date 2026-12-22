@@ -39,5 +39,6 @@ export type PageId =
   | 'paymentResult'
   | 'olympiadThanks'
   | 'profile'
+  | 'olympiadReport'
 
 export type ExamType = string

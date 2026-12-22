@@ -16,6 +16,7 @@ import { SubjectLanding } from './pages/SubjectLanding'
 import { OlympiadThanks } from './pages/OlympiadThanks'
 import { OpenDoorThanks } from './pages/OpenDoorThanks'
 import { PaymentResult } from './pages/PaymentResult'
+import { OlympiadReport } from './pages/OlympiadReport'
 import { Profile } from './pages/Profile'
 import { Register } from './pages/Register'
 import { Report } from './pages/Report'
@@ -500,6 +501,14 @@ function AppInner() {
           student={nav.student}
           accountPhone={accountPhone}
           onLoginClick={() => setLoginModalOpen(true)}
+          onOpenOlympiadReport={() => nav.go('olympiadReport')}
+        />
+      )}
+      {nav.page === 'olympiadReport' && (
+        <OlympiadReport
+          phone={nav.student.phone || accountPhone || ''}
+          student={nav.student}
+          onBack={() => nav.go('profile')}
         />
       )}
       {nav.page === 'paymentResult' && (
