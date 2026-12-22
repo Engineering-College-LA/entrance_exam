@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { COLORS } from '../constants'
 import { useLang } from '../context/LangContext'
 import { fetchOlympiadResults, type OlympiadResult } from '../lib/olympiadPortal'
+import { olympiadTopicBreakdown } from '../lib/olympiadTopics'
 import { TimeService } from '../services/examServices'
-import { StatBox } from './primitives'
+import { StatBox, TopicBar } from './primitives'
 
 type State =
   | { kind: 'loading' }
@@ -48,6 +49,7 @@ function ResultCard({ result: r }: { result: OlympiadResult }) {
     r.score_pct ?? (r.total_points > 0 ? Math.round((r.actual_points / r.total_points) * 100) : 0)
   const passedColor = r.passed ? COLORS.success : COLORS.danger
   const time = r.duration_sec != null ? TimeService.format(r.duration_sec) : null
+  const topics = olympiadTopicBreakdown(r.answers)
 
   return (
     <div>
@@ -117,6 +119,22 @@ function ResultCard({ result: r }: { result: OlympiadResult }) {
         )}
         {time && <StatBox value={`${time.mm}:${time.ss}`} label={t('results.time')} color={COLORS.text} />}
       </div>
+
+      {topics.length > 0 && (
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.text, marginBottom: 8 }}>
+            {t('results.topics')}
+          </div>
+          <div style={{ border: `1px solid ${COLORS.border}`, borderRadius: 8, overflow: 'hidden' }}>
+            {topics.map((tp) => (
+              <TopicBar key={tp.nameKey} nameKey={tp.nameKey} pct={tp.pct} />
+            ))}
+          </div>
+          <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 6 }}>
+            {topics.map((tp) => `${t(tp.nameKey)}: ${tp.correct}/${tp.total}`).join(' · ')}
+          </div>
+        </div>
+      )}
 
       {r.answers.length > 0 && (
         <div>

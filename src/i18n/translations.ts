@@ -141,6 +141,12 @@ export const TRANSLATIONS = {
     "results.skipped": "Skipped",
     "results.questions": "Answers by question",
     "results.legend": "green: correct · red: wrong · grey: no answer",
+    "results.topics": "Results by topic",
+    "olympiad.topic.algebra": "Algebra",
+    "olympiad.topic.geometry": "Geometry",
+    "olympiad.topic.logic": "Logic & word problems",
+    "olympiad.topic.numberTheory": "Number theory",
+    "olympiad.topic.other": "Other",
 
     "register.paidExam.error":
       "Could not start the payment. Please check your connection and try again.",
@@ -572,6 +578,12 @@ export const TRANSLATIONS = {
     "results.skipped": "Без ответа",
     "results.questions": "Ответы по вопросам",
     "results.legend": "зелёный: верно · красный: неверно · серый: без ответа",
+    "results.topics": "Результаты по темам",
+    "olympiad.topic.algebra": "Алгебра",
+    "olympiad.topic.geometry": "Геометрия",
+    "olympiad.topic.logic": "Логика и текстовые задачи",
+    "olympiad.topic.numberTheory": "Теория чисел",
+    "olympiad.topic.other": "Другое",
 
     "register.paidExam.error":
       "Не удалось начать оплату. Проверьте подключение и попробуйте снова.",
@@ -1002,6 +1014,12 @@ export const TRANSLATIONS = {
     "results.skipped": "Жоопсуз",
     "results.questions": "Суроолор боюнча жооптор",
     "results.legend": "жашыл: туура · кызыл: туура эмес · боз: жоопсуз",
+    "results.topics": "Темалар боюнча жыйынтык",
+    "olympiad.topic.algebra": "Алгебра",
+    "olympiad.topic.geometry": "Геометрия",
+    "olympiad.topic.logic": "Логика жана текст маселелери",
+    "olympiad.topic.numberTheory": "Сандар теориясы",
+    "olympiad.topic.other": "Башка",
 
     "register.paidExam.error":
       "Төлөмдү баштай алган жокпуз. Байланышыңызды текшерип, кайра аракет кылыңыз.",
