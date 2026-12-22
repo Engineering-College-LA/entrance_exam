@@ -81,8 +81,9 @@ function ReportBody({
   const topics = olympiadTopicBreakdown(r.answers)
   const time = r.duration_sec != null ? TimeService.format(r.duration_sec) : null
   const correct = r.true_answers ?? r.answers.filter((a) => a.points > 0).length
-  const total = r.answers.length || (r.true_answers ?? 0) + (r.false_answers ?? 0) + (r.empty_answers ?? 0)
-  const wrong = total - correct
+  const empty = r.empty_answers ?? r.answers.filter((a) => !a.answer).length
+  const total = r.answers.length || correct + (r.false_answers ?? 0) + empty
+  const wrong = r.false_answers ?? total - correct - empty
   const name = `${student.firstName || r.first_name} ${student.lastName || r.last_name}`.trim()
   // The olympiad has its own pass mark, so show passed / not passed when the
   // platform gives it, and the general grade scale only as a fallback.
@@ -191,13 +192,14 @@ function ReportBody({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : 'repeat(4,1fr)',
+          gridTemplateColumns: isMobile ? 'repeat(2,1fr)' : `repeat(${empty > 0 ? 5 : 4},1fr)`,
           gap: 14,
           marginBottom: 24,
         }}
       >
         <StatBox value={correct} label={t('report.correct')} color={COLORS.success} />
         <StatBox value={wrong} label={t('report.incorrect')} color={COLORS.danger} />
+        {empty > 0 && <StatBox value={empty} label={t('results.skipped')} color={COLORS.muted} />}
         <StatBox value={total} label={t('report.total')} color="var(--t-text)" />
         <StatBox value={time ? `${time.mm}:${time.ss}` : '—'} label={t('report.timeused')} color={COLORS.blue} />
       </div>
